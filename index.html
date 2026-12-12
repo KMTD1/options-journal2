@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ژورنال معاملات اختیار معامله بورس</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;
+--green:#10b981;--red:#ef4444;--blue:#3b82f6;--amber:#f59e0b;--purple:#8b5cf6;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:Vazirmatn,Tahoma,Segoe UI,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:60px;}
+header{background:linear-gradient(135deg,#1e293b,#0f172a);padding:20px 16px;text-align:center;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+header h1{font-size:1.4rem;color:#fff;margin-bottom:6px;}
+header p{color:var(--muted);font-size:.85rem;}
+.container{max-width:1100px;margin:0 auto;padding:16px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;}
+.card h2{font-size:1rem;color:var(--blue);margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:8px;}
+.grid{display:grid;gap:12px;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g4{grid-template-columns:repeat(4,1fr);}
+.g5{grid-template-columns:repeat(5,1fr);}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px;}
+input,select,button{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-family:inherit;font-size:.9rem;}
+input:focus,select:focus{outline:2px solid var(--blue);}
+button{cursor:pointer;background:var(--blue);color:#fff;border:none;font-weight:600;transition:.2s;}
+button:hover{filter:brightness(1.15);}
+button.secondary{background:var(--card2);color:var(--text);border:1px solid var(--line);}
+button.success{background:var(--green);}
+button.danger{background:var(--red);}
+button.small{padding:5px 10px;font-size:.8rem;width:auto;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.num{font-variant-numeric:tabular-nums;}
+.positive{color:var(--green);}
+.negative{color:var(--red);}
+.muted{color:var(--muted);font-size:.8rem;}
+table{width:100%;border-collapse:collapse;font-size:.8rem;}
+th{background:var(--card2);color:var(--muted);padding:8px;text-align:center;font-weight:600;white-space:nowrap;}
+td{padding:8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;}
+tr:hover td{background:rgba(59,130,246,.06);}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.badge-itm{background:rgba(16,185,129,.15);color:var(--green);}
+.badge-atm{background:rgba(245,158,11,.15);color:var(--amber);}
+.badge-otm{background:rgba(148,163,184,.15);color:var(--muted);}
+.badge-call{background:rgba(59,130,246,.15);color:var(--blue);}
+.badge-put{background:rgba(139,92,246,.15);color:var(--purple);}
+.badge-open{background:rgba(245,158,11,.15);color:var(--amber);}
+.badge-closed{background:rgba(16,185,129,.15);color:var(--green);}
+.badge-pl{background:rgba(239,68,68,.15);color:var(--red);}
+.chart-wrap{width:100%;overflow-x:auto;}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.tab{padding:6px 14px;border-radius:20px;background:var(--card2);color:var(--muted);cursor:pointer;border:1px solid var(--line);font-size:.82rem;}
+.tab.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px;}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;}
+.kpi .val{font-size:1.1rem;font-weight:700;margin-top:4px;}
+.kpi .lbl{font-size:.72rem;color:var(--muted);}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:.8rem;margin:3px;}
+.chip button{width:20px;height:20px;padding:0;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;line-height:1;}
+.pnav{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:12px;}
+.pnav button{width:auto;padding:5px 14px;}
+.pnav span{font-weight:700;min-width:160px;text-align:center;}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-top:6px;}
+.legend span{display:inline-flex;align-items:center;gap:5px;}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
+#toast{position:fixed;bottom:20px;right:50%;transform:translateX(50%);background:var(--card2);border:1px solid var(--line);padding:10px 20px;border-radius:10px;z-index:999;display:none;font-size:.85rem;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:100;justify-content:center;align-items:center;}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;width:90%;max-width:420px;max-height:90vh;overflow-y:auto;}
+.modal h3{margin-bottom:12px;color:var(--blue);}
+.cal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.cal-head select{width:auto;flex:1;}
+.cal-head button{width:auto;padding:5px 12px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-grid .wk{text-align:center;color:var(--muted);font-size:.7rem;padding:4px;}
+.cal-grid button{padding:8px 4px;background:var(--card2);border:1px solid var(--line);font-size:.8rem;border-radius:6px;}
+.cal-grid button:hover{background:var(--blue);}
+.cal-grid button.today{outline:2px solid var(--green);}
+.cal-grid button.gray{color:var(--muted);opacity:.4;}
+.cal-tools{display:flex;gap:6px;margin-top:10px;}
+.cal-tools button{flex:1;padding:6px;font-size:.78rem;}
+.stats-line{font-size:.75rem;color:var(--muted);margin-top:8px;}
+textarea{width:100%;min-height:120px;background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px;font-family:monospace;font-size:.8rem;resize:vertical;}
+.section-note{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.3);padding:8px 12px;border-radius:8px;font-size:.78rem;color:var(--muted);margin-bottom:10px;}
+.sum-row td{font-weight:700;background:var(--card2);}
+.inline-check{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.8rem;color:var(--muted);}
+.inline-check input{width:auto;}
+</style>
+</head>
+<body>
+<header>
+<h1>📗 ژورنال معاملات اختیار معامله بورس</h1>
+<p>دفتر ثبت و تحلیل معاملات آپشن — آفلاین و امن در مرورگر شما</p>
+</header>
+<div class="container">
+<div id="toast"></div>
+<div id="feeModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>⚙️ تنظیمات</h3>
+    <div class="grid g2">
+      <div><label>ضریب قرارداد (تعداد سهم هر قرارداد)</label><input type="number" id="setMultiplier" value="1000" min="1"></div>
+    </div>
+    <div class="grid g3" style="margin-top:8px">
+      <div><label>کارمزد ورود (ریال/قرارداد)</label><input type="number" id="setFeeEntry" value="0" min="0"></div>
+      <div><label>کارمزد خروج (ریال/قرارداد)</label><input type="number" id="setFeeExit" value="0" min="0"></div>
+      <div><label>وجه تضمین فروشنده (ریال/قرارداد)</label><input type="number" id="setMargin" value="0" min="0"></div>
+    </div>
+    <div class="btn-row">
+      <button onclick="saveSettings()">💾 ذخیره تنظیمات</button>
+      <button class="secondary" onclick="closeModal('feeModal')">بستن</button>
+    </div>
+  </div>
+</div>
+<div id="calModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="cal-head">
+      <button onclick="calPrevMonth()">◀</button>
+      <select id="calMonth" onchange="renderCal()"></select>
+      <select id="calYear" onchange="renderCal()"></select>
+      <button onclick="calNextMonth()">▶</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-tools">
+      <button onclick="calGoToday()">📅 امروز</button>
+      <button class="secondary" onclick="closeModal('calModal')">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <h2>📊 داشبورد عملکرد دوره‌ای</h2>
+    <div style="display:flex;gap:6px;">
+      <button class="small secondary" onclick="openModal('feeModal')">⚙️ تنظیمات</button>
+      <button class="small secondary" onclick="backupExport()">📥 پشتیبان JSON</button>
+      <button class="small secondary" onclick="document.getElementById('importFile').click()">📤 بازیابی</button>
+      <input type="file" id="importFile" style="display:none" accept=".json" onchange="backupImport(event)">
+      <button class="small success" onclick="exportCSV()">📊 خروجی Excel / CSV</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-period="all" onclick="setPeriod('all')">کل تاریخچه</div>
+    <div class="tab" data-period="month" onclick="setPeriod('month')">ماهانه شمسی</div>
+    <div class="tab" data-period="week" onclick="setPeriod('week')">هفتگی (شنبه تا جمعه)</div>
+    <div class="tab" data-period="day" onclick="setPeriod('day')">روزانه</div>
+  </div>
+
+  <div class="pnav" id="pnav" style="display:none;">
+    <button class="small secondary" onclick="shiftPeriod(-1)">◀ دوره قبلی</button>
+    <span id="pnavLabel">-</span>
+    <button class="small secondary" onclick="shiftPeriod(1)">دوره بعدی ▶</button>
+    <button class="small" onclick="shiftPeriod(0)">امروز</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="lbl">سود / زیان خالص (ریال)</div>
+      <div class="val num" id="kpiNetPl">۰</div>
+      <div class="muted" id="kpiNetPlCompact">-</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">سود ناخالص (ریال)</div>
+      <div class="val num" id="kpiGrossPl">۰</div>
+      <div class="muted" id="kpiGrossPlCompact">-</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">تعداد معاملات / بسته‌شده</div>
+      <div class="val num" id="kpiTrades">۰ / ۰</div>
+      <div class="muted" id="kpiWinRate">وین‌ریت: ۰٪</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">مجموع کارمزد پرداخت‌شده</div>
+      <div class="val num" id="kpiFees">۰</div>
+      <div class="muted" id="kpiFeesCompact">-</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">وجه تضمین درگیر (فروشندگان)</div>
+      <div class="val num" id="kpiMargin">۰</div>
+      <div class="muted" id="kpiMarginCompact">-</div>
+    </div>
+  </div>
+
+  <div class="chart-wrap" style="margin-top:12px;">
+    <svg id="pChart" width="100%" height="160" style="background:var(--card2);border-radius:8px;"></svg>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--green)"></i> سود خالص</span>
+      <span><i class="dot" style="background:var(--red)"></i> زیان خالص</span>
+      <span><i class="dot" style="background:var(--amber)"></i> کارمزد دوره‌ای</span>
+    </div>
+  </div>
+</div>
+
+<!-- TRADE FORM -->
+<div class="card">
+  <h2 id="formTitle">📝 ثبت معامله جدید اختیار</h2>
+  <input type="hidden" id="editTradeId" value="">
+
+  <div class="grid g4">
+    <div>
+      <label>نماد اختیار معامله</label>
+      <div style="display:flex;gap:4px;">
+        <input type="text" id="tSymbol" placeholder="مثال: ضخاور۱۲۰۴" list="symList">
+        <datalist id="symList"></datalist>
+      </div>
+    </div>
+    <div>
+      <label>نوع معامله</label>
+      <select id="tSideType" onchange="updateFormSide()">
+        <option value="buy_call">خرید اختیار خرید (Buy Call)</option>
+        <option value="sell_call">فروش اختیار خرید (Sell Call)</option>
+        <option value="buy_put">خرید اختیار فروش (Buy Put)</option>
+        <option value="sell_put">فروش اختیار فروش (Sell Put)</option>
+      </select>
+    </div>
+    <div>
+      <label>تاریخ ورود (شمسی)</label>
+      <div style="display:flex;gap:4px;">
+        <input type="text" id="tEntryDate" placeholder="۱۴۰۳/۰۸/۱۵" style="cursor:pointer;" onclick="openCal('tEntryDate')" onblur="normalizeDateField(this)">
+        <button type="button" class="small secondary" onclick="openCal('tEntryDate')">📅</button>
+      </div>
+    </div>
+    <div>
+      <label>ساعت ورود (اختیاری)</label>
+      <input type="time" id="tEntryTime">
+    </div>
+  </div>
+
+  <div class="grid g5" style="margin-top:10px;">
+    <div>
+      <label>قیمت اعمال - Strike (ریال)</label>
+      <input type="number" id="tStrike" placeholder="۲,۵۰۰" oninput="calcFormPreview()">
+    </div>
+    <div>
+      <label>قیمت سهم پایه (ریال)</label>
+      <input type="number" id="tUnderlying" placeholder="۲,۷۰۰" oninput="calcFormPreview()">
+    </div>
+    <div>
+      <label>قیمت ورود / پرمیوم (ریال)</label>
+      <input type="number" id="tEntryPrice" placeholder="۲۵۰" oninput="calcFormPreview()">
+    </div>
+    <div>
+      <label>تعداد قرارداد</label>
+      <input type="number" id="tQuantity" value="10" min="1" oninput="calcFormPreview()">
+    </div>
+    <div>
+      <label>ضریب قرارداد (پیش‌فرض ۱۰۰۰)</label>
+      <input type="number" id="tMultiplier" value="1000" min="1" oninput="calcFormPreview()">
+    </div>
+  </div>
+
+  <div class="grid g4" style="margin-top:10px;">
+    <div>
+      <label>قیمت خروج (ریال - اگر بسته شده)</label>
+      <input type="number" id="tExitPrice" placeholder="۳۲۰" oninput="calcFormPreview()">
+    </div>
+    <div>
+      <label>تاریخ خروج (شمسی)</label>
+      <div style="display:flex;gap:4px;">
+        <input type="text" id="tExitDate" placeholder="۱۴۰۳/۰۸/۲۰" style="cursor:pointer;" onclick="openCal('tExitDate')" onblur="normalizeDateField(this)">
+        <button type="button" class="small secondary" onclick="openCal('tExitDate')">📅</button>
+      </div>
+    </div>
+    <div>
+      <label>حد ضرر - Stop Loss (ریال)</label>
+      <input type="number" id="tStopLoss" placeholder="۱۸۰" oninput="calcFormPreview()">
+    </div>
+    <div>
+      <label>حد سود - Target (ریال)</label>
+      <input type="number" id="tTarget" placeholder="۴۰۰" oninput="calcFormPreview()">
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:10px;">
+    <div>
+      <label>کارمزد کل ورود (ریال)</label>
+      <input type="number" id="tFeeEntry" placeholder="محاسبه خودکار یا دستی" oninput="calcFormPreview()">
+    </div>
+    <div>
+      <label>کارمزد کل خروج (ریال)</label>
+      <input type="number" id="tFeeExit" placeholder="محاسبه خودکار یا دستی" oninput="calcFormPreview()">
+    </div>
+    <div id="marginBox" style="display:none;">
+      <label>وجه تضمین هر قرارداد (ریال - فروشندگان)</label>
+      <input type="number" id="tMarginPerUnit" placeholder="مثال: ۵۰۰,۰۰۰" oninput="calcFormPreview()">
+    </div>
+  </div>
+
+  <div class="section-note" id="formPreview" style="margin-top:12px;">
+    وضعیت اولیه: در انتظار تکمیل قیمت اعمال و سهم پایه...
+  </div>
+
+  <div style="margin-top:8px;">
+    <label>یادداشت استراتژی و دلایل ورود</label>
+    <input type="text" id="tNotes" placeholder="شکست مقاومت سهم پایه، استراتژی کاورد کال، سیگنال پرایس اکشن...">
+  </div>
+
+  <div class="btn-row">
+    <button type="button" onclick="saveTrade()" id="btnSaveTrade">✅ ذخیره معامله</button>
+    <button class="secondary" onclick="resetForm()">انصراف / پاک‌کردن فرم</button>
+  </div>
+</div>
+
+<!-- MANAGE SYMBOLS -->
+<div class="card">
+  <h2>🏷️ مدیریت نمادهای شخصی و پرکاربرد</h2>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <input type="text" id="newSymbolInput" placeholder="نام نماد جدید (مثلاً ضخاور، ضسپا، ضفام...)" style="max-width:320px;">
+    <button type="button" class="small" onclick="addCustomSymbol()">+ افزودن به لیست</button>
+  </div>
+  <div id="symbolChips" style="margin-top:10px;min-height:30px;"></div>
+</div>
+
+<!-- TRADES TABLE -->
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+    <h2>📋 جدول معاملات (<span id="tableCount">۰</span> معامله)</h2>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <label style="margin:0;">فیلتر وضعیت:</label>
+      <select id="filterStatus" onchange="renderTable()" style="width:auto;">
+        <option value="all">همه معاملات</option>
+        <option value="open">فقط باز (Open)</option>
+        <option value="closed">فقط بسته شده (Closed)</option>
+      </select>
+    </div>
+  </div>
+  <div style="overflow-x:auto;">
+    <table id="tradesTable">
+      <thead>
+        <tr>
+          <th>ردیف</th>
+          <th>نماد</th>
+          <th>نوع معامله</th>
+          <th>تاریخ ورود</th>
+          <th>اعمال / پایه</th>
+          <th>وضعیت سودآوری</th>
+          <th>ورود / خروج</th>
+          <th>تعداد (سهم)</th>
+          <th>کارمزد</th>
+          <th>سود/زیان خالص</th>
+          <th>R/R</th>
+          <th>وضعیت</th>
+          <th>عملیات</th>
+        </tr>
+      </thead>
+      <tbody id="tradesBody"></tbody>
+      <tfoot id="tradesFoot"></tfoot>
+    </table>
+  </div>
+</div>
+
+<script>
+/* ====== Jalali Date System ====== */
+const JALALI_MONTHS=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const JALALI_WEEK=["ش","ی","د","س","چ","پ","ج"];
+function jIsLeap(jy){return (((jy - (((jy>0)?474:473)) % 2820 + 474 + 38) * 682) % 2816) < 682;}
+function g2j(gy,gm,gd){
+  var jy,jm,jd,day,g_d_m=[0,31,59,90,120,151,181,212,243,273,304,334];
+  if(gy>1600){jy=979;gy-=1600;}else{jy=0;gy-=621;}
+  var gy2=(gm>2)?(gy+1):gy;
+  var days=(365*gy)+parseInt((gy2+3)/4)-parseInt((gy2+99)/100)+parseInt((gy2+399)/400)-80+gd+g_d_m[gm-1];
+  jy+=33*parseInt(days/12053);days%=12053;
+  jy+=4*parseInt(days/1461);days%=1461;
+  if(days>365){jy+=parseInt((days-1)/365);days=(days-1)%365;}
+  if(days>6){jm=1+parseInt((days-6)/30);jd=days-((jm-1)*30)-6;}else{jm=10;jd=days+1;}
+  return {jy:jy,jm:jm,jd:jd};
+}
+function j2g(jy,jm,jd){
+  var gy,gm,gd,gy2;
+  if(jy>979){gy=1600;jy-=979;}else{gy=621;jy-=0;}
+  gy2=(jm<=7)?(gy+1):gy;
+  var days=(365*gy)+parseInt((gy2+3)/4)-parseInt((gy2+99)/100)+parseInt((gy2+399)/400)-80+jd;
+  days+=[[-1,24,51,81,112,142,173,204,234,265,295,326][jm-1]];
+  gy+=4*parseInt(days/1461);days%=1461;
+  if(days>365){gy+=parseInt((days-1)/365);days=(days-1)%365;}
+  if(days>1826){gy+=parseInt(days/365)-1;days%=365;}
+  gm=1+parseInt(days/31);gd=days-((gm-1)*31)+1;
+  return {gy:gy,gm:gm,gd:gd};
+}
+// today's Jalali from UTC date-only (no timezone bug)
+function todayJalali(){
+  var n=new Date();
+  var utc=new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()));
+  return g2j(utc.getUTCFullYear(),utc.getUTCMonth()+1,utc.getUTCDate());
+}
+function gTodayISO(){
+  var n=new Date();
+  var utc=new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()));
+  return utc.toISOString().slice(0,10);
+}
+function jalaliTodayStr(){
+  var j=todayJalali();return j.jy+"/"+String(j.jm).padStart(2,'0')+"/"+String(j.jd).padStart(2,'0');
+}
+// ------------------- Date Picker Popup -------------------
+var calTargetId=null, calViewYear=0, calViewMonth=0, calSelectedJ=null;
+
+function openCal(targetId){
+  calTargetId=targetId;
+  var el=document.getElementById(targetId);
+  var j=jalaliTodayStr();
+  if(el && el.value && /^\d{4}\/\d{2}\/\d{2}$/.test(el.value)){
+    var p=el.value.split('/');j=parseInt(p[0])+"/"+parseInt(p[1])+"/"+parseInt(p[2]);
+  }
+  var p=j.split('/');calViewYear=parseInt(p[0]);calViewMonth=parseInt(p[1]);calSelectedJ={jy:calViewYear,jm:calViewMonth,jd:parseInt(p[2])};
+  var ms=document.getElementById('calMonth'),ys=document.getElementById('calYear');
+  ms.innerHTML="";
+  for(var i=0;i<12;i++){var o=document.createElement('option');o.value=i+1;o.textContent=JALALI_MONTHS[i];ms.appendChild(o);}
+  ms.value=calViewMonth;
+  var curY=todayJalali().jy;
+  ys.innerHTML="";
+  for(var y=curY-20;y<=curY+5;y++){var o2=document.createElement('option');o2.value=y;o2.textContent=y;ys.appendChild(o2);}
+  ys.value=calViewYear;
+  renderCal();openModal('calModal');
+}
+function calPrevMonth(){calViewMonth--;if(calViewMonth<1){calViewMonth=12;calViewYear--;}document.getElementById('calMonth').value=calViewMonth;document.getElementById('calYear').value=calViewYear;renderCal();}
+function calNextMonth(){calViewMonth++;if(calViewMonth>12){calViewMonth=1;calViewYear++;}document.getElementById('calMonth').value=calViewMonth;document.getElementById('calYear').value=calViewYear;renderCal();}
+function renderCal(){
+  calViewYear=parseInt(document.getElementById('calYear').value);
+  calViewMonth=parseInt(document.getElementById('calMonth').value);
+  var grid=document.getElementById('calGrid');
+  grid.innerHTML="";
+  JALALI_WEEK.forEach(function(w){
+    var d=document.createElement('div');d.className='wk';d.textContent=w;grid.appendChild(d);
+  });
+  var dim=calViewMonth<=6?31:(calViewMonth<=11?30:(jIsLeap(calViewYear)?30:29));
+  // Determine first weekday: convert j1/g1 to Julian-like
+  var firstJ=g2j(j2g(calViewYear,calViewMonth,1).gy,j2g(calViewYear,calViewMonth,1).gm,j2g(calViewYear,calViewMonth,1).gd).jd;
+  // Use Gregorian to get weekday
+  var g1=j2g(calViewYear,calViewMonth,1);
+  var dow=new Date(Date.UTC(g1.gy,g1.gm-1,1)).getUTCDay(); // Sun=0
+  var col=(dow+1)%7; // Saturday=0
+  for(var i=0;i<col;i++){var empty=document.createElement('div');empty.className='wk';empty.textContent='';grid.appendChild(empty);}
+  var today=todayJalali();
+  for(var d=1;d<=dim;d++){
+    var b=document.createElement('button');
+    b.textContent=d;
+    b.type='button';
+    if(calViewYear===today.jy && calViewMonth===today.jm && d===today.jd){b.className='today';}
+    b.onclick=(function(dd){return function(){pickJalaliDate(dd);};})(d);
+    grid.appendChild(b);
+  }
+  var lbl=document.createElement('div');
+  lbl.style.gridColumn='1 / -1';lbl.className='stats-line';lbl.textContent=calViewYear+' — '+JALALI_MONTHS[calViewMonth-1]+' ('+dim+' روز)';
+  grid.appendChild(lbl);
+}
+function pickJalaliDate(d){
+  if(calTargetId){
+    var s=calViewYear+'/'+String(calViewMonth).padStart(2,'0')+'/'+String(d).padStart(2,'0');
+    document.getElementById(calTargetId).value=s;
+    if(calTargetId==='tEntryDate'){calcFormPreview();}
+  }
+  closeModal('calModal');
+}
+function calGoToday(){var t=todayJalali();calViewYear=t.jy;calViewMonth=t.jm;document.getElementById('calYear').value=t.jy;document.getElementById('calMonth').value=t.jm;renderCal();}
+
+// Normalize Persian/Arabic digits and common thousands separators.
+function normalizeDigits(value){return String(value??'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[٬,،]/g,'').replace(/[٫]/g,'.').trim();}
+function normalizeNum(value){let v=parseFloat(normalizeDigits(value));return Number.isFinite(v)?v:0;}
+function normalizeDateField(el){if(!el)return;let v=normalizeDigits(el.value).replace(/[.\-]/g,'/');let m=v.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);if(m)el.value=m[1]+'/'+m[2].padStart(2,'0')+'/'+m[3].padStart(2,'0');}
+function normalizeNumericInputs(){document.querySelectorAll('input[type="number"]').forEach(el=>{el.addEventListener('input',()=>{let v=normalizeDigits(el.value);if(v!==el.value){let pos=el.selectionStart;el.value=v;try{el.setSelectionRange(pos,pos)}catch(_){}}});});}
+/* ====== App state and helpers ====== */
+const STORE_KEY='optionsJournal_v1';
+let trades=[], symbols=[], settings={multiplier:1000,feeEntry:0,feeExit:0,margin:0};
+let periodMode='all',periodAnchor=new Date();
+const $=id=>document.getElementById(id);
+const num=id=>{let el=$(id);return el?normalizeNum(el.value):0;};
+const fa=n=>Number(n||0).toLocaleString('fa-IR');
+const typeLabels={buy_call:'خرید اختیار خرید',sell_call:'فروش اختیار خرید',buy_put:'خرید اختیار فروش',sell_put:'فروش اختیار فروش'};
+function isBuyer(type){return type==='buy_call'||type==='buy_put';}
+function isCall(type){return type==='buy_call'||type==='sell_call';}
+function moneyCompact(n){let a=Math.abs(n),s=n<0?'-':'';if(a>=1e9)return s+(a/1e9).toFixed(2)+' B ریال';if(a>=1e6)return s+(a/1e6).toFixed(2)+' M ریال';return s+fa(a)+' ریال';}
+function toast(msg){let t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2600);}
+function openModal(id){$(id).style.display='flex';}
+function closeModal(id){$(id).style.display='none';}
+function saveStore(){localStorage.setItem(STORE_KEY,JSON.stringify({trades,symbols,settings}));}
+function loadStore(){
+ try{let d=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');
+  trades=Array.isArray(d.trades)?d.trades:[];symbols=Array.isArray(d.symbols)?d.symbols:[];
+  settings=Object.assign(settings,d.settings||{});
+ }catch(e){trades=[];symbols=[];}
+ $('tMultiplier').value=settings.multiplier||1000;
+ $('setMultiplier').value=settings.multiplier||1000;
+ $('setFeeEntry').value=settings.feeEntry||0;$('setFeeExit').value=settings.feeExit||0;$('setMargin').value=settings.margin||0;
+ renderSymbols();renderTable();renderDashboard();
+}
+function saveSettings(){
+ settings={multiplier:Math.max(1,num('setMultiplier')),feeEntry:num('setFeeEntry'),feeExit:num('setFeeExit'),margin:num('setMargin')};
+ $('tMultiplier').value=settings.multiplier;saveStore();closeModal('feeModal');toast('تنظیمات ذخیره شد');calcFormPreview();renderTable();renderDashboard();
+}
+function addCustomSymbol(){let s=$('newSymbolInput').value.trim();if(!s)return toast('نام نماد را وارد کنید');if(!symbols.includes(s))symbols.push(s);$('newSymbolInput').value='';saveStore();renderSymbols();toast('نماد اضافه شد');}
+function removeSymbol(s){symbols=symbols.filter(x=>x!==s);saveStore();renderSymbols();}
+function renderSymbols(){
+ let list=$('symList');list.textContent='';symbols.forEach(s=>{let o=document.createElement('option');o.value=s;list.appendChild(o);});
+ let box=$('symbolChips');box.textContent='';symbols.forEach(s=>{let span=document.createElement('span');span.className='chip';let txt=document.createElement('span');txt.textContent=s;let b=document.createElement('button');b.textContent='×';b.title='حذف';b.onclick=()=>removeSymbol(s);span.append(txt,b);box.appendChild(span);});
+}
+function updateFormSide(){let seller=!isBuyer($('tSideType').value);$('marginBox').style.display=seller?'block':'none';calcFormPreview();}
+function intrinsicStatus(type,strike,underlying){
+ if(!strike||!underlying)return null;
+ let diff=isCall(type)?underlying-strike:strike-underlying;
+ if(Math.abs(diff)<=Math.max(1,strike*0.001))return 'ATM';
+ return diff>0?'ITM':'OTM';
+}
+function calcTrade(t){
+ let q=+t.quantity||0,m=+t.multiplier||1000,fee=(+t.feeEntry||0)+(+t.feeExit||0);
+ let closed=t.exitPrice!==null&&t.exitPrice!==undefined&&t.exitPrice!=='';
+ let gross=closed?((+t.exitPrice-(+t.entryPrice))*(isBuyer(t.type)?1:-1)*q*m):0;
+ let net=closed?gross-fee:0;
+ let margin=isBuyer(t.type)?0:(+t.marginPerUnit||0)*q;
+ return {closed,gross,net,fee,margin};
+}
+function rrValue(entry,sl,target,type){
+ if(!entry||!sl||!target)return '—';
+ // risk/reward is based on premium direction: buyer risks entry-SL, seller risks SL-entry
+ let buy=isBuyer(type),risk=buy?entry-sl:sl-entry,reward=buy?target-entry:entry-target;
+ return risk>0?(reward/risk).toFixed(2):'—';
+}
+function calcFormPreview(){
+ let type=$('tSideType').value,strike=num('tStrike'),under=num('tUnderlying'),entry=num('tEntryPrice'),exit=num('tExitPrice'),q=num('tQuantity'),m=num('tMultiplier')||1000;
+ let status=intrinsicStatus(type,strike,under),txt='وضعیت سودآوری: '+(status||'برای تشخیص، قیمت اعمال و سهم پایه را وارد کنید');
+ if(status)txt+=' — '+({ITM:'داخل سود (ITM)',ATM:'سر به سر (ATM)',OTM:'خارج از سود (OTM)'}[status]);
+ let closed=$('tExitPrice').value!==''&&entry>0;
+ if(closed){let gross=(exit-entry)*(isBuyer(type)?1:-1)*q*m;let fe=$('tFeeEntry').value===''?settings.feeEntry*q:num('tFeeEntry');let fx=$('tFeeExit').value===''?settings.feeExit*q:num('tFeeExit');txt+=' | سود ناخالص: '+fa(gross)+' ریال | خالص: '+fa(gross-fe-fx)+' ریال';}
+ let rr=rrValue(entry,num('tStopLoss'),num('tTarget'),type);if(rr!=='—')txt+=' | R/R: '+rr;
+ if(!isBuyer(type)){let mar=num('tMarginPerUnit')||settings.margin;txt+=' | وجه تضمین: '+fa(mar*q)+' ریال';}
+ $('formPreview').textContent=txt;
+}
+function saveTrade(){
+ let id=$('editTradeId').value;
+ let symbol=$('tSymbol').value.trim(),entry=num('tEntryPrice'),q=num('tQuantity'),m=num('tMultiplier')||1000;
+ if(!symbol||entry<=0||q<=0)return toast('نماد، قیمت ورود و تعداد معتبر الزامی است');
+ let type=$('tSideType').value;
+ let fe=$('tFeeEntry').value===''?settings.feeEntry*q:num('tFeeEntry');
+ let fx=$('tFeeExit').value===''?settings.feeExit*q:num('tFeeExit');
+ let item={id:id||String(Date.now()),symbol,type,entryDate:$('tEntryDate').value||jalaliTodayStr(),entryTime:$('tEntryTime').value,
+ strike:num('tStrike'),underlying:num('tUnderlying'),entryPrice:entry,exitPrice:$('tExitPrice').value===''?null:num('tExitPrice'),exitDate:$('tExitDate').value,
+ quantity:q,multiplier:m,feeEntry:fe,feeExit:fx,stopLoss:num('tStopLoss'),target:num('tTarget'),marginPerUnit:num('tMarginPerUnit')||settings.margin,notes:$('tNotes').value.trim()};
+ if(item.exitPrice!==null&&item.exitPrice<=0)return toast('قیمت خروج باید مثبت باشد');
+ if(id){let i=trades.findIndex(x=>x.id===id);if(i>=0)trades[i]=item;}else trades.unshift(item);
+ if(symbol&&!symbols.includes(symbol)){symbols.push(symbol);renderSymbols();}
+ saveStore();resetForm();renderTable();renderDashboard();toast('معامله ذخیره شد');
+}
+function resetForm(){
+ $('editTradeId').value='';$('formTitle').textContent='📝 ثبت معامله جدید اختیار';$('btnSaveTrade').textContent='✅ ذخیره معامله';
+ ['tSymbol','tEntryTime','tStrike','tUnderlying','tEntryPrice','tExitPrice','tExitDate','tStopLoss','tTarget','tFeeEntry','tFeeExit','tMarginPerUnit','tNotes'].forEach(id=>$(id).value='');
+ $('tEntryDate').value=jalaliTodayStr();$('tQuantity').value=10;$('tMultiplier').value=settings.multiplier||1000;$('tSideType').value='buy_call';updateFormSide();
+}
+function editTrade(id){let t=trades.find(x=>x.id===id);if(!t)return;
+ $('editTradeId').value=t.id;$('formTitle').textContent='✏️ ویرایش معامله';$('btnSaveTrade').textContent='💾 ذخیره تغییرات';
+ $('tSymbol').value=t.symbol;$('tSideType').value=t.type;$('tEntryDate').value=t.entryDate;$('tEntryTime').value=t.entryTime||'';
+ $('tStrike').value=t.strike||'';$('tUnderlying').value=t.underlying||'';$('tEntryPrice').value=t.entryPrice;$('tExitPrice').value=t.exitPrice??'';$('tExitDate').value=t.exitDate||'';
+ $('tQuantity').value=t.quantity;$('tMultiplier').value=t.multiplier;$('tStopLoss').value=t.stopLoss||'';$('tTarget').value=t.target||'';
+ $('tFeeEntry').value=t.feeEntry||0;$('tFeeExit').value=t.feeExit||0;$('tMarginPerUnit').value=t.marginPerUnit||0;$('tNotes').value=t.notes||'';
+ updateFormSide();calcFormPreview();window.scrollTo({top:document.querySelector('.container').offsetTop,behavior:'smooth'});
+}
+function deleteTrade(id){if(!confirm('این معامله حذف شود؟'))return;trades=trades.filter(t=>t.id!==id);saveStore();renderTable();renderDashboard();toast('معامله حذف شد');}
+
+/* ====== Period & Filter helpers ====== */
+function parseJalali(str){
+ if(!str)return null;let p=str.split('/').map(Number);if(p.length!==3||p.some(isNaN))return null;
+ let g=j2g(p[0],p[1],p[2]);return new Date(Date.UTC(g.gy,g.gm-1,g.gd));
+}
+function jalaliMonthBounds(anchor){
+ let j=g2j(anchor.getUTCFullYear(),anchor.getUTCMonth()+1,anchor.getUTCDate());
+ let gStart=j2g(j.jy,j.jm,1);
+ let dim=j.jm<=6?31:(j.jm<=11?30:(jIsLeap(j.jy)?30:29));
+ let gEnd=j2g(j.jy,j.jm,dim);
+ return {start:new Date(Date.UTC(gStart.gy,gStart.gm-1,gStart.gd,0,0,0)),
+         end:new Date(Date.UTC(gEnd.gy,gEnd.gm-1,gEnd.gd,23,59,59)),
+         label:j.jy+' — '+JALALI_MONTHS[j.jm-1]};
+}
+function jalaliWeekBounds(anchor){
+ // Iranian week: Saturday (dow=6) to Friday (dow=5)
+ let dow=anchor.getUTCDay(); // 0:Sun, 1:Mon, ..., 5:Fri, 6:Sat
+ let diff=(dow+1)%7; // Sat=0, Sun=1,... Fri=6
+ let start=new Date(anchor);start.setUTCDate(anchor.getUTCDate()-diff);start.setUTCHours(0,0,0,0);
+ let end=new Date(start);end.setUTCDate(start.getUTCDate()+6);end.setUTCHours(23,59,59,999);
+ let js=g2j(start.getUTCFullYear(),start.getUTCMonth()+1,start.getUTCDate());
+ let je=g2j(end.getUTCFullYear(),end.getUTCMonth()+1,end.getUTCDate());
+ return {start,end,label:`هفته ${js.jy}/${js.jm}/${js.jd} تا ${je.jm}/${je.jd}`};
+}
+function jalaliDayBounds(anchor){
+ let start=new Date(Date.UTC(anchor.getUTCFullYear(),anchor.getUTCMonth(),anchor.getUTCDate(),0,0,0));
+ let end=new Date(Date.UTC(anchor.getUTCFullYear(),anchor.getUTCMonth(),anchor.getUTCDate(),23,59,59));
+ let j=g2j(anchor.getUTCFullYear(),anchor.getUTCMonth()+1,anchor.getUTCDate());
+ return {start,end,label:`روز ${j.jy}/${String(j.jm).padStart(2,'0')}/${String(j.jd).padStart(2,'0')}`};
+}
+function setPeriod(mode){
+ periodMode=mode;
+ document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.toggle('active',t.getAttribute('data-period')===mode));
+ $('pnav').style.display=mode==='all'?'none':'flex';
+ renderDashboard();
+}
+function shiftPeriod(step){
+ if(step===0){periodAnchor=new Date();renderDashboard();return;}
+ if(periodMode==='month'){
+   let j=g2j(periodAnchor.getUTCFullYear(),periodAnchor.getUTCMonth()+1,periodAnchor.getUTCDate());
+   let nm=j.jm+step,ny=j.jy;
+   if(nm<1){nm=12;ny--;}else if(nm>12){nm=1;ny++;}
+   let g=j2g(ny,nm,1);periodAnchor=new Date(Date.UTC(g.gy,g.gm-1,g.gd));
+ }else if(periodMode==='week'){
+   periodAnchor=new Date(periodAnchor.getTime()+step*7*86400000);
+ }else if(periodMode==='day'){
+   periodAnchor=new Date(periodAnchor.getTime()+step*86400000);
+ }
+ renderDashboard();
+}
+function getPeriodFilter(){
+ if(periodMode==='month')return jalaliMonthBounds(periodAnchor);
+ if(periodMode==='week')return jalaliWeekBounds(periodAnchor);
+ if(periodMode==='day')return jalaliDayBounds(periodAnchor);
+ return null;
+}
+
+/* ====== Rendering Dashboard & Chart ====== */
+function renderDashboard(){
+ let bounds=getPeriodFilter();
+ if(bounds)$('pnavLabel').textContent=bounds.label;
+ let filtered=trades.filter(t=>{
+   if(!bounds)return true;
+   let d=parseJalali(t.entryDate);
+   return d && d>=bounds.start && d<=bounds.end;
+ });
+ let closedTrades=filtered.filter(t=>calcTrade(t).closed);
+ let totalNet=0,totalGross=0,totalFee=0,totalMargin=0,wins=0;
+ filtered.forEach(t=>{
+   let c=calcTrade(t);
+   totalMargin+=c.margin;
+   totalFee+=c.fee;
+   if(c.closed){
+     totalGross+=c.gross;
+     totalNet+=c.net;
+     if(c.net>0)wins++;
+   }
+ });
+ let winRate=closedTrades.length?(wins/closedTrades.length*100).toFixed(1):'۰';
+ 
+ $('kpiNetPl').textContent=fa(Math.round(totalNet));
+ $('kpiNetPl').className='val num '+(totalNet>0?'positive':totalNet<0?'negative':'');
+ $('kpiNetPlCompact').textContent=moneyCompact(totalNet);
+
+ $('kpiGrossPl').textContent=fa(Math.round(totalGross));
+ $('kpiGrossPlCompact').textContent=moneyCompact(totalGross);
+
+ $('kpiTrades').textContent=fa(filtered.length)+' / '+fa(closedTrades.length);
+ $('kpiWinRate').textContent='وین‌ریت: '+winRate+'٪ ('+fa(wins)+' برد)';
+
+ $('kpiFees').textContent=fa(Math.round(totalFee));
+ $('kpiFeesCompact').textContent=moneyCompact(totalFee);
+
+ $('kpiMargin').textContent=fa(Math.round(totalMargin));
+ $('kpiMarginCompact').textContent=moneyCompact(totalMargin);
+
+ drawChart(filtered);
+}
+
+function drawChart(filtered){
+ let svg=$('pChart');svg.innerHTML='';
+ let list=filtered.filter(t=>calcTrade(t).closed);
+ if(!list.length){
+   let t=document.createElementNS('http://www.w3.org/2000/svg','text');
+   t.setAttribute('x','50%');t.setAttribute('y','55%');t.setAttribute('text-anchor','middle');
+   t.setAttribute('fill','var(--muted)');t.setAttribute('font-size','12');
+   t.textContent='داده‌ای برای رسم نمودار در این دوره وجود ندارد';
+   svg.appendChild(t);return;
+ }
+ let values=list.map(t=>calcTrade(t).net);
+ let minV=Math.min(0,...values),maxV=Math.max(0,...values);
+ let range=(maxV-minV)||1;
+ let w=svg.clientWidth||800,h=160,pad=40,zeroY=pad+((maxV-0)/range)*(h-2*pad);
+ 
+ // Draw Zero Line
+ let line=document.createElementNS('http://www.w3.org/2000/svg','line');
+ line.setAttribute('x1',pad);line.setAttribute('y1',zeroY);line.setAttribute('x2',w-pad);line.setAttribute('y2',zeroY);
+ line.setAttribute('stroke','#475569');line.setAttribute('stroke-dasharray','4 4');
+ svg.appendChild(line);
+
+ let barW=Math.max(8,Math.min(32,(w-2*pad)/list.length-6));
+ list.forEach((t,i)=>{
+   let net=calcTrade(t).net;
+   let x=pad+i*((w-2*pad)/list.length)+4;
+   let y=pad+((maxV-Math.max(0,net))/range)*(h-2*pad);
+   let barH=Math.max(4,Math.abs(net)/range*(h-2*pad));
+   if(net<0)y=zeroY;
+   let rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+   rect.setAttribute('x',x);rect.setAttribute('y',y);rect.setAttribute('width',barW);rect.setAttribute('height',barH);
+   rect.setAttribute('rx','3');rect.setAttribute('fill',net>=0?'#10b981':'#ef4444');
+   let title=document.createElementNS('http://www.w3.org/2000/svg','title');
+   title.textContent=t.symbol+' | '+t.entryDate+' | '+fa(net)+' ریال';
+   rect.appendChild(title);
+   svg.appendChild(rect);
+ });
+}
+
+/* ====== Table Rendering with XSS Protection ====== */
+function renderTable(){
+ let st=$('filterStatus').value;
+ let list=trades.filter(t=>{
+   let c=calcTrade(t);
+   return st==='all'?(true):(st==='closed'?c.closed:!c.closed);
+ });
+ $('tableCount').textContent=fa(list.length);
+ let tb=$('tradesBody');tb.innerHTML='';
+ let sumNet=0,sumFees=0,sumMargin=0;
+
+ list.forEach((t,idx)=>{
+   let c=calcTrade(t);
+   sumNet+=c.net;sumFees+=c.fee;sumMargin+=c.margin;
+   let tr=document.createElement('tr');
+   
+   // 1. row idx
+   let td1=document.createElement('td');td1.textContent=idx+1;tr.appendChild(td1);
+   // 2. symbol
+   let td2=document.createElement('td');td2.style.fontWeight='700';td2.textContent=t.symbol;tr.appendChild(td2);
+   // 3. type badge
+   let td3=document.createElement('td');
+   let spType=document.createElement('span');spType.className='badge badge-'+(isCall(t.type)?'call':'put');
+   spType.textContent=typeLabels[t.type];td3.appendChild(spType);tr.appendChild(td3);
+   // 4. date & time
+   let td4=document.createElement('td');
+   td4.textContent=t.entryDate+(t.entryTime?' ('+t.entryTime+')':'');tr.appendChild(td4);
+   // 5. strike / underlying
+   let td5=document.createElement('td');
+   td5.textContent=fa(t.strike)+' / '+fa(t.underlying);tr.appendChild(td5);
+   // 6. moneyness ITM/ATM/OTM
+   let td6=document.createElement('td');
+   let stM=intrinsicStatus(t.type,t.strike,t.underlying);
+   if(stM){
+     let b=document.createElement('span');b.className='badge badge-'+stM.toLowerCase();
+     b.textContent=stM;td6.appendChild(b);
+   }else td6.textContent='—';
+   tr.appendChild(td6);
+   // 7. entry / exit
+   let td7=document.createElement('td');
+   td7.textContent=fa(t.entryPrice)+' / '+(t.exitPrice?fa(t.exitPrice):'—');tr.appendChild(td7);
+   // 8. quantity & shares
+   let td8=document.createElement('td');
+   td8.textContent=fa(t.quantity)+' ('+fa(t.quantity*t.multiplier)+')';tr.appendChild(td8);
+   // 9. fees
+   let td9=document.createElement('td');
+   td9.textContent=fa(c.fee);tr.appendChild(td9);
+   // 10. net PL
+   let td10=document.createElement('td');
+   if(c.closed){
+     td10.textContent=fa(c.net);
+     td10.className='num '+(c.net>0?'positive':c.net<0?'negative':'');
+   }else{
+     td10.textContent='باز (در جریان)';td10.className='muted';
+   }
+   tr.appendChild(td10);
+   // 11. RR
+   let td11=document.createElement('td');
+   td11.textContent=rrValue(t.entryPrice,t.stopLoss,t.target,t.type);tr.appendChild(td11);
+   // 12. closed/open badge
+   let td12=document.createElement('td');
+   let spStat=document.createElement('span');spStat.className='badge badge-'+(c.closed?'closed':'open');
+   spStat.textContent=c.closed?'بسته':'باز';td12.appendChild(spStat);tr.appendChild(td12);
+   // 13. action buttons
+   let td13=document.createElement('td');
+   let bEdit=document.createElement('button');bEdit.className='small secondary';bEdit.textContent='✏️';bEdit.onclick=()=>editTrade(t.id);
+   let bDel=document.createElement('button');bDel.className='small danger';bDel.textContent='🗑️';bDel.style.marginRight='4px';bDel.onclick=()=>deleteTrade(t.id);
+   td13.append(bEdit,bDel);tr.appendChild(td13);
+
+   tb.appendChild(tr);
+ });
+
+ // Table footer totals
+ let tf=$('tradesFoot');tf.innerHTML='';
+ if(list.length){
+   let trF=document.createElement('tr');trF.className='sum-row';
+   let tdF1=document.createElement('td');tdF1.colSpan=8;tdF1.textContent='مجموع معاملات نمایش داده شده:';trF.appendChild(tdF1);
+   let tdF2=document.createElement('td');tdF2.textContent=fa(sumFees);trF.appendChild(tdF2);
+   let tdF3=document.createElement('td');tdF3.textContent=fa(sumNet);tdF3.className='num '+(sumNet>0?'positive':sumNet<0?'negative':'');trF.appendChild(tdF3);
+   let tdF4=document.createElement('td');tdF4.colSpan=3;tdF4.textContent='';trF.appendChild(tdF4);
+   tf.appendChild(trF);
+ }
+}
+
+/* ====== Export / Import & Safety ====== */
+function backupExport(){
+ let data=JSON.stringify({version:1,exportDate:new Date().toISOString(),settings,symbols,trades},null,2);
+ let blob=new Blob([data],{type:'application/json;charset=utf-8'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='options_journal_backup_'+jalaliTodayStr().replace(/\//g,'-')+'.json';
+ a.click();toast('پشتیبان با موفقیت دانلود شد');
+}
+function backupImport(e){
+ let f=e.target.files[0];if(!f)return;
+ let reader=new FileReader();
+ reader.onload=ev=>{
+   try{
+     let d=JSON.parse(ev.target.result);
+     if(!d.trades||!Array.isArray(d.trades))throw new Error('فرمت فایل پشتیبان معتبر نیست');
+     trades=d.trades;symbols=d.symbols||symbols;settings=Object.assign(settings,d.settings||{});
+     saveStore();loadStore();toast('اطلاعات با موفقیت بازیابی شد');
+   }catch(err){alert('خطا در خواندن فایل: '+err.message);}
+   e.target.value='';
+ };
+ reader.readAsText(f);
+}
+function csvSanitize(val){
+ if(val===null||val===undefined)return '';
+ let s=String(val).replace(/"/g,'""');
+ if(/^[=+\-@\t\r\n]/.test(s))s="'"+s;
+ return `"${s}"`;
+}
+function exportCSV(){
+ let headers=['ردیف','نماد','نوع معامله','تاریخ ورود','ساعت ورود','قیمت اعمال','قیمت سهم پایه','وضعیت اعمال','قیمت ورود','قیمت خروج','تاریخ خروج','تعداد','ضریب','سود ناخالص','کارمزد','سود خالص','وجه تضمین','حد ضرر','حد سود','توضیحات'];
+ let rows=[headers.map(csvSanitize).join(',')];
+ trades.forEach((t,i)=>{
+   let c=calcTrade(t);
+   let st=intrinsicStatus(t.type,t.strike,t.underlying)||'';
+   let row=[i+1,t.symbol,typeLabels[t.type],t.entryDate,t.entryTime||'',t.strike||'',t.underlying||'',st,t.entryPrice,t.exitPrice??'',t.exitDate||'',t.quantity,t.multiplier,c.gross,c.fee,c.net,c.margin,t.stopLoss||'',t.target||'',t.notes||''];
+   rows.push(row.map(csvSanitize).join(','));
+ });
+ let csvContent='﻿'+rows.join('\n');
+ let blob=new Blob([csvContent],{type:'text/csv;charset=utf-8'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='options_trades_'+jalaliTodayStr().replace(/\//g,'-')+'.csv';
+ a.click();toast('فایل اکسل/CSV دانلود شد');
+}
+
+/* ====== Initial startup ====== */
+window.addEventListener('DOMContentLoaded',()=>{
+ $('tEntryDate').value=jalaliTodayStr();
+ loadStore();
+});
+</script>
+</body>
+</html>
